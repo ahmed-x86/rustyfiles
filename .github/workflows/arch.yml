@@ -2,6 +2,7 @@ name: Arch package
 
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     paths:
       - packaging/arch/**
@@ -39,10 +40,12 @@ jobs:
           chown -R builder: "$GITHUB_WORKSPACE" "$CARGO_HOME"
           cd packaging/arch
           runuser -u builder -- env PKGDEST="$GITHUB_WORKSPACE/dist" makepkg -f --noconfirm
+          # a fixed name, like the other Linux downloads
+          mv "$GITHUB_WORKSPACE"/dist/*.pkg.tar.zst "$GITHUB_WORKSPACE"/dist/rustyfiles-linux-x86_64.pkg.tar.zst
       - name: Upload
         # v7.0.2, pinned to its commit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: arch-x86_64
+          name: linux-arch-x86_64
           path: dist/*.pkg.tar.zst
           if-no-files-found: error
